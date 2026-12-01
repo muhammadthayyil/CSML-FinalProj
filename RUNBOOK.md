@@ -15,10 +15,16 @@ neither limit. Budget: **one afternoon, a few dollars.**
 | **Recommended (our choice)** | **A40 48 GB** (or A6000 48 GB) | the **full 0.5B→7B sweep** in bf16 LoRA, no 4-bit | ~$0.40–0.80/hr |
 | Overkill | A100 80 GB | only if you go past 7B | ~$1.50–3/hr |
 
-**You do not need multiple GPUs.** Providers: RunPod, Lambda, Vast.ai, Paperspace.
-Pick a **PyTorch 2.x / CUDA 12.x** base image so CUDA is already set up. The A40's 48 GB
-holds a frozen 7B backbone (~14 GB bf16) plus the LoRA adapters and activations with
-headroom, so **7B needs no 4-bit quantization** — run every size in plain bf16 LoRA.
+**You do not need multiple GPUs.** Providers: **RunPod** (what we use), Lambda, Vast.ai,
+Paperspace. Pick a **PyTorch 2.x / CUDA 12.x** base image so CUDA is already set up. The
+A40's 48 GB holds a frozen 7B backbone (~14 GB bf16) plus the LoRA adapters and activations
+with headroom, so **7B needs no 4-bit quantization** — run every size in plain bf16 LoRA.
+
+**If the A40 is occupied:** grab the **RTX A6000 48 GB** instead — same Ampere chip, same
+48 GB, same bf16, same commands, no changes. (A newer **RTX 6000 Ada 48 GB** also works and
+is faster.) Or pick a different RunPod region where an A40 is free. A single GPU for a few
+hours is exactly RunPod / Vast / Lambda territory — **you do not need an enterprise cloud
+like CoreWeave** (quota gates, possible sales call, higher per-hour cost, no benefit here).
 
 Sanity check once you're on the box:
 ```bash
@@ -145,12 +151,6 @@ tensorboard --logdir checkpoints --port 6006
 ```
 Watch `eval/macro_f1` rise and `eval/ece` fall.
 
-**C. Weights & Biases** (dashboard from anywhere, incl. phone):
-```bash
-pip install wandb && wandb login
-python -m src.sysone.train --base Qwen/Qwen2.5-7B ... --report wandb
-```
-
 **When to kill it:** after 2–3 evals, `eval_macro_f1` should be clearly above chance
 (~0.10 for 10 classes) and `train/loss` falling. Flat-at-chance or `loss=nan` after ~3
 evals → Ctrl-C and fix (usually LR or data); early stopping also auto-stops a plateau.
@@ -188,7 +188,7 @@ macro-F1 / ECE / latency per size next to Jev, DeBERTa, and the frontier LLM —
 ## 6. Get results off the box, then tear down
 
 ```bash
-python -m src.report                 # build outputs/results_table.{md,csv}
+                 # build outputs/results_table.{md,csv}
 # copy results back (JSON is small; skip the big checkpoints unless you want them)
 tar czf outputs.tgz outputs/ && echo "scp this back to the laptop"
 ```
