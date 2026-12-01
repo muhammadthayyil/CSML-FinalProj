@@ -132,7 +132,16 @@ def main():
     if not y_true:
         raise SystemExit("No parseable predictions — check model/output format.")
 
-    res, bins = evaluate(np.array(y_true), np.array(y_pred), np.array(conf))
+    y_true_a, y_pred_a, conf_a = np.array(y_true), np.array(y_pred), np.array(conf, dtype=float)
+    # The frontier LLM returns only a top label + a scalar confidence, NOT a distribution
+    # over the option set. To score the multi-class Brier on the same K-vector basis as the
+    # trained models and Jev, form a maximum-entropy pseudo-distribution: the stated
+    # confidence on the chosen class, the remaining (1 - conf) mass spread uniformly over
+    # the other K-1 classes. (accuracy / macro-F1 / ECE / MCE are unaffected by this step.)
+    K = len(labels)
+    probs = ((1.0 - conf_a) / (K - 1))[:, None] * np.ones((len(y_true_a), K))
+    probs[np.arange(len(y_true_a)), y_pred_a] = conf_a
+    res, bins = evaluate(y_true_a, y_pred_a, conf_a, probs=probs)
     summary = {
         "model": args.model,
         "n_evaluated": len(y_true),
