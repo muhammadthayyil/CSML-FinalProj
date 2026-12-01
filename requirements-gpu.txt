@@ -15,7 +15,6 @@ python-dotenv
 openai>=1.40
 matplotlib
 tensorboard            # live training curves (default --report tensorboard)
-# wandb                # optional remote dashboard: pip install wandb; wandb login; --report wandb
 
 # --- modeling / fine-tuning ---
 transformers>=4.44,<5

@@ -62,7 +62,7 @@ def main():
     ap.add_argument("--lora-alpha", type=int, default=64)
     ap.add_argument("--load-4bit", action="store_true")
     ap.add_argument("--train-size", type=int, default=0, help="subsample train (0=all)")
-    ap.add_argument("--report", default="tensorboard", choices=["none", "tensorboard", "wandb"],
+    ap.add_argument("--report", default="tensorboard", choices=["none", "tensorboard"],
                     help="live monitoring backend")
     ap.add_argument("--eval-steps", type=int, default=200, help="eval/checkpoint every N steps")
     ap.add_argument("--patience", type=int, default=3, help="early-stopping patience (evals)")

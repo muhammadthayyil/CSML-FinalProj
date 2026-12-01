@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--max-length", type=int, default=512)
     ap.add_argument("--train-size", type=int, default=0, help="subsample train (0=all)")
-    ap.add_argument("--report", default="tensorboard", choices=["none", "tensorboard", "wandb"])
+    ap.add_argument("--report", default="tensorboard", choices=["none", "tensorboard"])
     ap.add_argument("--patience", type=int, default=3, help="early-stopping patience (evals)")
     ap.add_argument("--grad-checkpoint", action="store_true")
     ap.add_argument("--seed", type=int, default=config.SEED)
